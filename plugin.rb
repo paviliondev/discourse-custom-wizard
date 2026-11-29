@@ -1,7 +1,7 @@
 # frozen_string_literal: true
 # name: discourse-custom-wizard
 # about: Forms for Discourse. Better onboarding, structured posting, data enrichment, automated actions and much more.
-# version: 2.18.19
+# version: 2.18.20
 # authors: Angus McLeod, Faizaan Gagan, Robert Barrow, Keegan George, Kaitlin Maddever, Marcos Gutierrez
 # url: https://github.com/paviliondev/discourse-custom-wizard
 # contact_emails: development@pavilion.tech
@@ -112,16 +112,9 @@ after_initialize do
     wizard_result = self.new(user).requires_completion?
     return wizard_result if wizard_result
 
-    custom_redirect = false
+    return false if user.blank? || user.first_seen_at.present?
 
-    if user && user.first_seen_at.blank? && wizard = CustomWizard::Wizard.after_signup(user)
-      if !wizard.completed?
-        custom_redirect = true
-        CustomWizard::Wizard.set_user_redirect(wizard.id, user)
-      end
-    end
-
-    !!custom_redirect
+    CustomWizard::Wizard.set_after_signup_redirect(user)
   end
 
   add_to_class(:user, :redirect_to_wizard) { custom_fields["redirect_to_wizard"].presence }
@@ -137,11 +130,8 @@ after_initialize do
   add_to_serializer(:current_user, :redirect_to_wizard) { object.redirect_to_wizard }
   add_to_serializer(:admin_user_list, :redirect_to_wizard) { object.redirect_to_wizard }
 
-  on(:user_approved) do |user|
-    if wizard = CustomWizard::Wizard.after_signup(user)
-      CustomWizard::Wizard.set_user_redirect(wizard.id, user)
-    end
-  end
+  on(:user_approved) { |user| CustomWizard::Wizard.set_after_signup_redirect(user) }
+  on(:user_first_logged_in) { |user| CustomWizard::Wizard.set_after_signup_redirect(user) }
 
   add_to_class(:application_controller, :redirect_to_wizard_if_required) do
     @excluded_routes ||= SiteSetting.wizard_redirect_exclude_paths.split("|") + ["/w/"]

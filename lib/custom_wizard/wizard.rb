@@ -374,6 +374,22 @@ class CustomWizard::Wizard
     wizards.any? ? wizards.first : false
   end
 
+  def self.set_after_signup_redirect(user)
+    return false if user.blank? || user.anonymous_shadow?
+
+    wizard = after_signup(user)
+    return false if !wizard || wizard.completed?
+
+    set_user_redirect(wizard.id, user)
+    true
+  rescue StandardError => e
+    Discourse.warn_exception(
+      e,
+      message: "Custom Wizard: failed to set after signup redirect for user #{user&.id}",
+    )
+    false
+  end
+
   def self.prompt_completion(user)
     wizards =
       list(
