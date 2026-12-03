@@ -20,6 +20,9 @@ plugins:
     default: true
   custom_wizard_reopen_on_revise:
     default: false
+  custom_wizard_composer_rich_editor:
+    client: true
+    default: false
   wizard_subscription_product_key:
     hidden: true
     default: ''

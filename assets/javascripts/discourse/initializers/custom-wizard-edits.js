@@ -3,6 +3,7 @@ import TextareaEditor from "discourse/components/composer/textarea-editor";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import getUrl from "discourse/lib/get-url";
+import loadRichEditor from "discourse/lib/load-rich-editor";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import DiscourseURL from "discourse/lib/url";
 import CustomWizardTextareaEditor from "../components/custom-wizard-textarea-editor";
@@ -74,9 +75,13 @@ export default {
       api.modifyClass("component:d-editor", {
         pluginId: "custom-wizard",
 
-        setupEditorMode() {
+        async setupEditorMode() {
           if (this.wizardComposer) {
-            this.editorComponent = CustomWizardTextareaEditor;
+            if (this.siteSettings.custom_wizard_composer_rich_editor) {
+              this.editorComponent = await loadRichEditor();
+            } else {
+              this.editorComponent = CustomWizardTextareaEditor;
+            }
             return;
           }
           return this._super(...arguments);
