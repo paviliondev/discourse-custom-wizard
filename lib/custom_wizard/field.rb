@@ -23,6 +23,7 @@ class CustomWizard::Field
               :tag_groups,
               :category,
               :can_create_tag,
+              :topic_create_allowed,
               :preview_template,
               :placeholder
 
@@ -51,6 +52,7 @@ class CustomWizard::Field
     @tag_groups = attrs[:tag_groups]
     @category = attrs[:category]
     @can_create_tag = attrs[:can_create_tag]
+    @topic_create_allowed = attrs[:topic_create_allowed]
     @preview_template = attrs[:preview_template]
     @placeholder = attrs[:placeholder]
   end
@@ -126,6 +128,7 @@ class CustomWizard::Field
         property: "id",
         prefill: nil,
         content: nil,
+        topic_create_allowed: false,
       },
       topic: {
         limit: 1,
