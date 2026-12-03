@@ -357,3 +357,22 @@ acceptance("Field | Composer editor mode", function (needs) {
     assert.dom(".wizard-field.composer-field textarea.d-editor-input").exists();
   });
 });
+
+acceptance("Field | Composer rich editor by default", function (needs) {
+  needs.user();
+  needs.settings({ custom_wizard_composer_rich_editor: true });
+  needs.pretender((server, helper) => {
+    server.get("/w/wizard.json", () => helper.response(allFieldsWizard));
+  });
+
+  test("starts in the rich editor and toggles to markdown", async function (assert) {
+    const toggle = ".wizard-field.composer-field .composer-toggle-switch";
+    await visit("/w/wizard");
+    assert.dom(toggle).hasAria("checked", "true", "starts in rich");
+    assert.dom(".wizard-field.composer-field .ProseMirror").exists();
+
+    await click(toggle);
+    assert.dom(toggle).hasAria("checked", "false");
+    assert.dom(".wizard-field.composer-field textarea.d-editor-input").exists();
+  });
+});
