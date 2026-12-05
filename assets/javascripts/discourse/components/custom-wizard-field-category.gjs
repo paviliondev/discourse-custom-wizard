@@ -52,6 +52,7 @@ export default class CustomWizardFieldCategory extends Component {
       @categories={{this.categories}}
       @class={{this.fieldClass}}
       @whitelist={{this.field.content}}
+      @topicCreateAllowed={{this.field.topic_create_allowed}}
       @onChange={{this.updateCategories}}
       @tabindex={{this.field.tabindex}}
       @options={{hash maximum=this.field.limit}}

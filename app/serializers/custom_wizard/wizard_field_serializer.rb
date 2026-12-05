@@ -17,6 +17,7 @@ class CustomWizard::FieldSerializer < ::ApplicationSerializer
              :content,
              :tag_groups,
              :can_create_tag,
+             :topic_create_allowed,
              :category,
              :validations,
              :max_length,
@@ -101,6 +102,10 @@ class CustomWizard::FieldSerializer < ::ApplicationSerializer
 
   def can_create_tag
     object.can_create_tag
+  end
+
+  def topic_create_allowed
+    object.topic_create_allowed
   end
 
   def validations

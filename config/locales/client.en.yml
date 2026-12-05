@@ -285,6 +285,7 @@ en:
           content: "Content"
           tag_groups: "Tag Groups"
           can_create_tag: "Can Create Tag"
+          topic_create_allowed: "Only Categories Where User Can Create Topics"
           category:
             label: "Category"
             none: "Limit to a category..."

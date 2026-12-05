@@ -141,7 +141,10 @@ class CustomWizard::Builder
       params[:can_create_tag] = standardise_boolean(field_template["can_create_tag"])
     end
 
-    params[:property] = field_template["property"] if field_template["type"] === "category"
+    if field_template["type"] === "category"
+      params[:property] = field_template["property"]
+      params[:topic_create_allowed] = standardise_boolean(field_template["topic_create_allowed"])
+    end
 
     params[:category] = field_template["category"] if field_template["type"] === "topic"
 

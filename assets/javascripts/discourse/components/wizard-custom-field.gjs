@@ -536,6 +536,19 @@ export default class WizardCustomFieldComponent extends WizardCustomField {
           />
         </div>
       </div>
+
+      <div class="setting">
+        <div class="setting-label">
+          <label>{{i18n "admin.wizard.field.topic_create_allowed"}}</label>
+        </div>
+
+        <div class="setting-value">
+          <Input
+            @type="checkbox"
+            @checked={{this.field.topic_create_allowed}}
+          />
+        </div>
+      </div>
     {{/if}}
 
     {{#if this.validations}}

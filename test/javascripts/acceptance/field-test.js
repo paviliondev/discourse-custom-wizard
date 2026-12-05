@@ -357,3 +357,42 @@ acceptance("Field | Composer editor mode", function (needs) {
     assert.dom(".wizard-field.composer-field textarea.d-editor-input").exists();
   });
 });
+
+acceptance("Field | Category create permission", function (needs) {
+  needs.user();
+  needs.pretender((server, helper) => {
+    const categoryField = allFieldsWizard.steps[0].fields.find(
+      (field) => field.type === "category"
+    );
+    const categoryWizard = {
+      ...allFieldsWizard,
+      steps: [
+        {
+          ...allFieldsWizard.steps[0],
+          fields: [{ ...categoryField, topic_create_allowed: true }],
+        },
+      ],
+    };
+    server.get("/w/wizard.json", () => helper.response(categoryWizard));
+  });
+
+  test("only lists categories the user can create topics in", async function (assert) {
+    await visit("/w/wizard");
+
+    const site = getOwner(this).lookup("service:site");
+    const [allowed, replyOnly, readOnly] = site.categories.filter(
+      (category) => !category.isUncategorizedCategory
+    );
+    allowed.set("permission", 1);
+    replyOnly.set("permission", 2);
+    readOnly.set("permission", 3);
+
+    await click(".wizard-field.category-field .select-kit-header");
+
+    const row = (category) =>
+      `.wizard-field.category-field .select-kit-row[data-value="${category.id}"]`;
+    assert.dom(row(allowed)).exists();
+    assert.dom(row(replyOnly)).doesNotExist();
+    assert.dom(row(readOnly)).doesNotExist();
+  });
+});
