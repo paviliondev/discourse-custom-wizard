@@ -117,6 +117,7 @@ class CustomWizard::AdminWizardController < CustomWizard::AdminController
           :preview_template,
           :placeholder,
           :can_create_tag,
+          :topic_create_allowed,
           :category,
           prefill: mapped_params,
           content: mapped_params,

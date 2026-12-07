@@ -102,8 +102,15 @@ class ::CustomWizard::UpdateValidator
     when "category"
       limit = field.limit.to_i
       key = field.property == "slug" ? :slug : :id
-      (limit <= 0 || values.size <= limit) &&
-        offered_records?(field, values, Category.secured(guardian), key)
+      scope =
+        (
+          if field.topic_create_allowed
+            Category.topic_create_allowed(guardian)
+          else
+            Category.secured(guardian)
+          end
+        )
+      (limit <= 0 || values.size <= limit) && offered_records?(field, values, scope, key)
     when "group"
       values.size == 1 && offered_records?(field, values, Site.new(guardian).groups, :id)
     when "dropdown"

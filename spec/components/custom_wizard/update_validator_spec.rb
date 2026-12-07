@@ -329,6 +329,22 @@ describe CustomWizard::UpdateValidator do
       expect(errors_for([hidden_category.slug])).to eq(invalid)
     end
 
+    it "only accepts categories the user can create topics in when the field requires it" do
+      reply_only_category =
+        Fabricate(:category).tap do |c|
+          c.set_permissions(everyone: :create_post)
+          c.save!
+        end
+
+      set_field(type: "category")
+      expect(errors_for([reply_only_category.id])).to be_blank
+
+      set_field(type: "category", topic_create_allowed: true)
+      expect(errors_for([other_category.id])).to be_blank
+      expect(errors_for([reply_only_category.id])).to eq(invalid)
+      expect(errors_for([hidden_category.id])).to eq(invalid)
+    end
+
     it "only accepts tags the field offers" do
       SiteSetting.tagging_enabled = true
       Fabricate(:tag_group, permissions: { "staff" => 1 }, tag_names: ["staff-only"])
