@@ -3,6 +3,7 @@ import TextareaEditor from "discourse/components/composer/textarea-editor";
 import { ajax } from "discourse/lib/ajax";
 import { popupAjaxError } from "discourse/lib/ajax-error";
 import getUrl from "discourse/lib/get-url";
+import loadRichEditor from "discourse/lib/load-rich-editor";
 import { withPluginApi } from "discourse/lib/plugin-api";
 import DiscourseURL from "discourse/lib/url";
 import CustomWizardTextareaEditor from "../components/custom-wizard-textarea-editor";
@@ -74,9 +75,16 @@ export default {
       api.modifyClass("component:d-editor", {
         pluginId: "custom-wizard",
 
-        setupEditorMode() {
+        // Same choice as core (the user's composition_mode preference, whose
+        // default is the default_composition_mode site setting), but with the
+        // wizard textarea in place of core's TextareaEditor.
+        async setupEditorMode() {
           if (this.wizardComposer) {
-            this.editorComponent = CustomWizardTextareaEditor;
+            if (this.currentUser?.useRichEditor) {
+              this.editorComponent = await loadRichEditor();
+            } else {
+              this.editorComponent = CustomWizardTextareaEditor;
+            }
             return;
           }
           return this._super(...arguments);
