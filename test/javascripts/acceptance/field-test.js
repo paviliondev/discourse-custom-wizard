@@ -396,3 +396,21 @@ acceptance("Field | Category create permission", function (needs) {
     assert.dom(row(readOnly)).doesNotExist();
   });
 });
+
+acceptance("Field | Composer editor mode | Rich preference", function (needs) {
+  needs.user({ "user_option.composition_mode": 1 });
+  needs.pretender((server, helper) => {
+    server.get("/w/wizard.json", () => helper.response(allFieldsWizard));
+  });
+
+  test("starts in the rich editor when the user prefers it", async function (assert) {
+    const toggle = ".wizard-field.composer-field .composer-toggle-switch";
+    await visit("/w/wizard");
+    assert.dom(toggle).hasAria("checked", "true", "starts in rich");
+    assert.dom(".wizard-field.composer-field .ProseMirror").exists();
+
+    await click(toggle);
+    assert.dom(toggle).hasAria("checked", "false");
+    assert.dom(".wizard-field.composer-field textarea.d-editor-input").exists();
+  });
+});
