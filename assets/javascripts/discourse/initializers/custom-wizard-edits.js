@@ -32,9 +32,10 @@ export default {
           class extends Superclass {
             @action
             clickCreateTopicButton() {
-              let createTopicWizard = this.get(
-                "category.custom_fields.create_topic_wizard"
-              );
+              // Args on the Glimmer component, properties on the classic one.
+              const category = this.args?.category ?? this.category;
+              const createTopicWizard =
+                category?.custom_fields?.create_topic_wizard;
               if (createTopicWizard) {
                 window.location.href = getUrl(`/w/${createTopicWizard}`);
               } else {
