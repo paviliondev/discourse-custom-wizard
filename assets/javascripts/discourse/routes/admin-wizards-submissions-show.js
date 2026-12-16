@@ -11,7 +11,7 @@ export default DiscourseRoute.extend({
   },
 
   afterModel(model) {
-    if (model === null) {
+    if (!model) {
       return this.router.transitionTo("adminWizardsSubmissions");
     }
   },

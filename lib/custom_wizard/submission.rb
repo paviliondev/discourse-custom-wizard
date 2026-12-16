@@ -152,18 +152,20 @@ class CustomWizard::Submission
     query = query.order(order_by) if order_by
 
     result = OpenStruct.new(submissions: [], total: nil)
+    actor_keys = {}.compare_by_identity
 
-    query.each do |record|
-      if (submission_data = ::JSON.parse(record.value)).any?
-        submission_user = list_user || User.find_by(id: record.key.to_i)
+    query
+      .pluck(:key, :value)
+      .each do |key, value|
+        submission_data = ::JSON.parse(value)
+        next if !submission_data.any?
 
         submission_data.each do |data|
-          _wizard = wizard.clone
-          _wizard.user = submission_user if submission_user.present?
-          result.submissions.push(new(_wizard, data))
+          submission = new(wizard.clone, data)
+          actor_keys[submission] = key
+          result.submissions.push(submission)
         end
       end
-    end
 
     result.total = result.submissions.size
     result.submissions.sort_by! { |h| [h.submitted_at ? 1 : 0, h.submitted_at] }.reverse!
@@ -179,6 +181,24 @@ class CustomWizard::Submission
       end
     end
 
+    assign_users(result.submissions, actor_keys, list_user)
+
     result
   end
+
+  def self.assign_users(submissions, actor_keys, list_user)
+    users =
+      if list_user
+        {}
+      else
+        user_ids = submissions.map { |submission| actor_keys[submission].to_i }.uniq
+        User.where(id: user_ids).index_by(&:id)
+      end
+
+    submissions.each do |submission|
+      user = list_user || users[actor_keys[submission].to_i]
+      submission.wizard.user = user if user.present?
+    end
+  end
+  private_class_method :assign_users
 end

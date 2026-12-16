@@ -1,4 +1,4 @@
-import { click, findAll, visit } from "@ember/test-helpers";
+import { click, currentURL, findAll, visit } from "@ember/test-helpers";
 import { test } from "qunit";
 import { acceptance, query } from "discourse/tests/helpers/qunit-helpers";
 import selectKit from "discourse/tests/helpers/select-kit-helper";
@@ -28,6 +28,9 @@ acceptance("Admin | Submissions", function (needs) {
     });
     server.get("/admin/wizards/submissions/another_wizard", () => {
       return helper.response(getAnotherWizardSubmission);
+    });
+    server.get("/admin/wizards/submissions/failing_wizard", () => {
+      return helper.response(500, { error: "Internal Server Error" });
     });
     server.get("/admin/wizards/subscription", () => {
       return helper.response(getUnsubscribedAdminWizards);
@@ -247,6 +250,19 @@ acceptance("Admin | Submissions", function (needs) {
       actualURL.pathname,
       expectedURL,
       "Download link has correct URL"
+    );
+  });
+
+  test("Shows the error when submissions fail to load", async (assert) => {
+    await visit("/admin/wizards/submissions/failing_wizard");
+
+    assert
+      .dom(".dialog-body")
+      .includesText("Internal Server Error", "it shows the server error");
+    assert.strictEqual(
+      currentURL(),
+      "/admin/wizards/submissions",
+      "it returns to the wizard list"
     );
   });
 });
