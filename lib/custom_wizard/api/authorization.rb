@@ -1,5 +1,4 @@
 # frozen_string_literal: true
-require "excon"
 
 class CustomWizard::Api::Authorization
   include ActiveModel::SerializerSupport
@@ -99,17 +98,15 @@ class CustomWizard::Api::Authorization
       body["redirect_uri"] = Discourse.base_url + "/admin/wizards/api/#{name}/redirect"
     end
 
-    connection =
-      Excon.new(
-        authorization.token_url,
-        headers: {
-          "Content-Type" => "application/x-www-form-urlencoded",
-        },
-        method: "GET",
-        query: URI.encode_www_form(body),
-      )
+    uri = URI(authorization.token_url)
+    uri.query = [uri.query.presence, URI.encode_www_form(body)].compact.join("&")
+
     begin
-      result = connection.request()
+      result =
+        FinalDestination::HTTP.get_response(
+          uri,
+          { "Content-Type" => "application/x-www-form-urlencoded" },
+        )
       log_params = {
         time: Time.now,
         user_id: 0,
@@ -118,15 +115,17 @@ class CustomWizard::Api::Authorization
         error: "",
       }
       CustomWizard::Api::LogEntry.set(name, log_params)
-    rescue SystemCallError => e
+    rescue FinalDestination::RequestError => e
+      error = "Token refresh request failed: #{e.inspect}"
       log_params = {
         time: Time.now,
         user_id: 0,
         status: "FAILURE",
         url: authorization.token_url,
-        error: "Token refresh request failed: #{e.inspect}",
+        error: error,
       }
       CustomWizard::Api::LogEntry.set(name, log_params)
+      return { "error" => error }
     end
 
     self.handle_token_result(name, result)

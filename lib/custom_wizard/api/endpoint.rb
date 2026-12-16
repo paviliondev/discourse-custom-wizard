@@ -67,23 +67,28 @@ class CustomWizard::Api::Endpoint
     headers["Authorization"] = auth_string if auth_string
     headers["Content-Type"] = content_type if content_type
 
-    connection = Excon.new(endpoint.url, headers: headers)
-
-    params = { method: endpoint.method }
-
     if body
       if content_type === "application/json"
         body = JSON.generate(body)
       elsif content_type === "application/x-www-form-urlencoded"
         body = URI.encode_www_form(body)
       end
-
-      params[:body] = body
     end
 
-    response = connection.request(params)
+    uri = URI(endpoint.url)
 
-    if endpoint.success_codes.include?(response.status)
+    begin
+      response =
+        FinalDestination::HTTP.start(
+          uri.hostname,
+          uri.port,
+          use_ssl: uri.is_a?(URI::HTTPS),
+        ) { |http| http.send_request(endpoint.method.upcase, uri.request_uri, body, headers) }
+    rescue FinalDestination::RequestError
+      response = nil
+    end
+
+    if response && endpoint.success_codes.include?(response.code.to_i)
       begin
         result = JSON.parse(response.body)
       rescue JSON::ParserError
