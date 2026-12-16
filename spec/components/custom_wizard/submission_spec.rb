@@ -57,6 +57,35 @@ describe CustomWizard::Submission do
       expect(described_class.list(@wizard).total).to eq(@count + 1)
     end
 
+    it "sets the user of each listed submission" do
+      @wizard.user = nil
+      submissions = described_class.list(@wizard).submissions
+
+      expect(submissions.map { |submission| submission.wizard.user }).to contain_exactly(
+        *([user] * @count),
+        user,
+        user2,
+      )
+    end
+
+    it "loads submission users in a constant number of queries" do
+      @wizard.user = nil
+      wizard_id = template_json["id"]
+      submit = ->(submitter) do
+        described_class.new(
+          CustomWizard::Wizard.create(wizard_id, submitter),
+          step_1_field_1: "Submitted by #{submitter.username}",
+          submitted_at: Time.now.iso8601,
+        ).save
+      end
+
+      Fabricate(:user).tap(&submit)
+      baseline = track_sql_queries { described_class.list(@wizard, page: 0) }.size
+
+      3.times { Fabricate(:user).tap(&submit) }
+      expect(track_sql_queries { described_class.list(@wizard, page: 0) }.size).to eq(baseline)
+    end
+
     it "paginates submission lists" do
       @wizard.user = nil
       expect(described_class.list(@wizard, page: 1).submissions.size).to eq(
