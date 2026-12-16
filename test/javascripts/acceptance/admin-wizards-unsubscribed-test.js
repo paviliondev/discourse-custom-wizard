@@ -99,11 +99,9 @@ acceptance("Admin | Custom Wizard Unsubscribed", function (needs) {
     assert.strictEqual(wizardLink.length, 1, "Wizard link was created");
     await click(".btn-after-time");
     assert
-      .dom(".d-date-time-input .d-time-input span.name")
+      .dom(".d-date-time-input input.time-input")
       .exists("a time selector is shown");
-    let timeText = query(
-      ".d-date-time-input .d-time-input span.name"
-    ).innerText;
+    let timeText = query(".d-date-time-input input.time-input").value;
     const regex = /\d{1,2}:\d\d/;
     assert.true(Boolean(regex.test(timeText)));
 
