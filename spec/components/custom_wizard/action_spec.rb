@@ -983,12 +983,10 @@ describe CustomWizard::Action do
     end
 
     it "#send_to_api successful" do
-      stub_request(:put, "https://myexternalapi.com/update").with(
-        body: "some_body",
-        headers: {
-          "Host" => "myexternalapi.com",
-        },
-      ).to_return(status: 200, body: "success", headers: {})
+      stub_request(:put, "https://myexternalapi.com/update").with(body: "some_body").to_return(
+        status: 200,
+        body: "success",
+      )
 
       new_api = CustomWizard::Api.new("my_api")
       CustomWizard::Api.set("my_api", title: "Mocked external api")
@@ -1005,12 +1003,10 @@ describe CustomWizard::Action do
     end
 
     it "#send_to_api failure" do
-      stub_request(:put, "https://myexternalapi.com/update").with(
-        body: "some_body",
-        headers: {
-          "Host" => "myexternalapi.com",
-        },
-      ).to_return(status: 500, body: "failure", headers: {})
+      stub_request(:put, "https://myexternalapi.com/update").with(body: "some_body").to_return(
+        status: 500,
+        body: "failure",
+      )
 
       new_api = CustomWizard::Api.new("my_api")
       CustomWizard::Api.set("my_api", title: "Mocked external api")
