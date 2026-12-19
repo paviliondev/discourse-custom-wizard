@@ -1,31 +1,16 @@
-import { Input } from "@ember/component";
-import { on } from "@ember/modifier";
+import { or } from "discourse/truth-helpers";
 import DDateInput from "discourse/ui-kit/d-date-input";
 
-export default class CustomWizardDateInput extends DDateInput {
-  useNativePicker = false;
+const CustomWizardDateInput = <template>
+  <DDateInput
+    @date={{@date}}
+    @format={{or @format "LL"}}
+    @onChange={{@onChange}}
+    @placeholder={{@format}}
+    @relativeDate={{@relativeDate}}
+    @tabindex={{@tabindex}}
+    @useNativePicker={{false}}
+  />
+</template>;
 
-  get placeholder() {
-    return this.format;
-  }
-
-  _opts() {
-    return {
-      format: this.format || "LL",
-    };
-  }
-
-  <template>
-    <Input
-      @type={{this.inputType}}
-      @value={{readonly this.value}}
-      class="date-picker"
-      placeholder={{this.placeholder}}
-      tabindex={{this.tabindex}}
-      {{on "input" this.onChangeDate}}
-      autocomplete="off"
-    />
-
-    <div class="picker-container"></div>
-  </template>
-}
+export default CustomWizardDateInput;
