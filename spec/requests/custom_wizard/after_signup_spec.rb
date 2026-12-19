@@ -32,7 +32,7 @@ describe "After signup wizard redirect" do
     post "/session/login-code/verify.json",
          params: {
            email: login_code.email,
-           code: login_code.code,
+           login_code: login_code.code,
            username: "codeuser",
          }
     expect(response.status).to eq(200)
